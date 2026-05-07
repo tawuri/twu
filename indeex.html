@@ -1,0 +1,2453 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAWURI — Artisanat Marocain</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --dark:      #0d1f17;
+    --forest:    #1a3a2a;
+    --forest-m:  #245038;
+    --forest-l:  #2f6847;
+    --sage:      #4a8c5c;
+    --mint:      #7ab893;
+    --cream:     #f5f0e8;
+    --gold:      #c9a84c;
+    --gold-l:    #e8c96a;
+    --text:      #f0ebe0;
+    --muted:     #a8c4b0;
+    --red:       #f87171;
+    --border:    #2f6847;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Lato', sans-serif;
+    background: var(--dark);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── BACKGROUND INSPIRANT ─── */
+  .bg-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .bg-canvas svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .bg-gradient-overlay {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 10% 20%, rgba(42,100,70,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 90% 80%, rgba(201,168,76,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(13,31,23,0.6) 0%, transparent 100%);
+  }
+
+  /* ─── LAYOUT ─── */
+  #app { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* ─── SIDEBAR NAV ─── */
+  .sidebar {
+    position: fixed;
+    top: 0; left: 0;
+    width: 68px;
+    height: 100vh;
+    background: rgba(26,58,42,0.96);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 0;
+    gap: 8px;
+    z-index: 100;
+    backdrop-filter: blur(8px);
+    transition: width 0.3s cubic-bezier(.4,0,.2,1);
+  }
+
+  .sidebar:hover { width: 200px; }
+
+  .sidebar-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--gold);
+    white-space: nowrap;
+    overflow: hidden;
+    width: 100%;
+    text-align: center;
+    padding: 0 12px;
+    margin-bottom: 16px;
+    letter-spacing: 2px;
+  }
+
+  .sidebar-logo span.short { display: block; }
+  .sidebar-logo span.long  { display: none; font-size: 15px; letter-spacing: 3px; }
+  .sidebar:hover .short { display: none; }
+  .sidebar:hover .long  { display: block; }
+
+  .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 22px;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-family: 'Lato', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+    white-space: nowrap;
+    overflow: hidden;
+    border-left: 3px solid transparent;
+  }
+
+  .nav-btn .icon { font-size: 20px; flex-shrink: 0; }
+  .nav-btn .label { opacity: 0; transition: opacity 0.2s; }
+  .sidebar:hover .nav-btn .label { opacity: 1; }
+
+  .nav-btn:hover, .nav-btn.active {
+    background: rgba(201,168,76,0.1);
+    color: var(--gold);
+    border-left-color: var(--gold);
+  }
+
+  .nav-divider {
+    width: 40px;
+    height: 1px;
+    background: var(--border);
+    margin: 6px 0;
+    transition: width 0.3s;
+  }
+  .sidebar:hover .nav-divider { width: 168px; }
+
+  /* ─── MAIN CONTENT ─── */
+  .main-content {
+    margin-left: 68px;
+    flex: 1;
+    transition: margin-left 0.3s;
+  }
+
+  /* ─── PAGES ─── */
+  .page { display: none; animation: fadeIn 0.35s ease; }
+  .page.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── HOME PAGE ─── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px 60px 60px;
+    position: relative;
+  }
+
+  .hero-tag {
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .hero-tag::before {
+    content: '';
+    display: inline-block;
+    width: 40px;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(52px, 8vw, 96px);
+    font-weight: 900;
+    line-height: 0.95;
+    margin-bottom: 12px;
+    letter-spacing: -2px;
+  }
+
+  .hero-title .tifinagh {
+    display: block;
+    font-size: 0.45em;
+    color: var(--gold);
+    letter-spacing: 6px;
+    margin-bottom: 8px;
+  }
+
+  .hero-title .main-word { color: var(--cream); }
+  .hero-title .accent    { color: var(--gold); }
+
+  .hero-subtitle {
+    font-size: 16px;
+    color: var(--muted);
+    max-width: 460px;
+    line-height: 1.7;
+    margin: 24px 0 48px;
+    font-weight: 300;
+  }
+
+  .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; }
+
+  .btn-primary {
+    padding: 14px 32px;
+    background: var(--gold);
+    color: var(--dark);
+    border: none;
+    font-family: 'Lato', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+  }
+
+  .btn-primary:hover { background: var(--gold-l); transform: translateY(-1px); }
+
+  .btn-secondary {
+    padding: 14px 32px;
+    background: transparent;
+    color: var(--cream);
+    border: 1px solid var(--border);
+    font-family: 'Lato', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .btn-secondary:hover { border-color: var(--gold); color: var(--gold); }
+
+  .hero-stats {
+    position: absolute;
+    bottom: 60px;
+    right: 60px;
+    display: flex;
+    gap: 40px;
+  }
+
+  .stat-item { text-align: right; }
+  .stat-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .stat-label { font-size: 11px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-top: 4px; }
+
+  .hero-crafts {
+    position: absolute;
+    right: 60px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .craft-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 18px;
+    background: rgba(26,58,42,0.7);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    font-size: 13px;
+    color: var(--muted);
+    backdrop-filter: blur(4px);
+    transition: border-color 0.2s, color 0.2s, transform 0.2s;
+    cursor: pointer;
+  }
+
+  .craft-pill:hover { border-color: var(--gold); color: var(--cream); transform: translateX(-4px); }
+  .craft-pill .emoji { font-size: 18px; }
+
+  /* ─── SECTION HEADINGS ─── */
+  .section-header {
+    padding: 48px 60px 24px;
+    border-bottom: 1px solid rgba(47,104,71,0.3);
+    margin-bottom: 32px;
+  }
+
+  .section-tag {
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--cream);
+  }
+
+  /* ─── CARDS ─── */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+    padding: 0 60px 60px;
+  }
+
+  .card {
+    background: var(--forest);
+    border: 1px solid var(--border);
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+    cursor: pointer;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 100%;
+    background: var(--gold);
+    transform: scaleY(0);
+    transition: transform 0.2s;
+    transform-origin: bottom;
+  }
+
+  .card:hover { border-color: var(--gold); transform: translateY(-2px); }
+  .card:hover::before { transform: scaleY(1); }
+
+  .card-emoji { font-size: 36px; margin-bottom: 16px; }
+  .card-title { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: var(--cream); margin-bottom: 8px; }
+  .card-sub   { font-size: 12px; color: var(--mint); margin-bottom: 8px; }
+  .card-text  { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .card-price { margin-top: 16px; font-size: 13px; font-weight: 700; color: var(--gold); }
+  .card-city  { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  .card-actions { margin-top: 20px; display: flex; gap: 10px; }
+  .card-btn {
+    flex: 1;
+    padding: 9px 0;
+    border: none;
+    font-family: 'Lato', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .card-btn.primary { background: var(--forest-l); color: var(--cream); }
+  .card-btn.gold    { background: var(--gold); color: var(--dark); }
+  .card-btn:hover   { opacity: 0.85; }
+
+  /* ─── FORM / AUTH ─── */
+  .auth-wrap {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+  }
+
+  .auth-panel {
+    width: 100%;
+    max-width: 460px;
+    background: rgba(26,58,42,0.85);
+    border: 1px solid var(--border);
+    padding: 48px;
+    backdrop-filter: blur(12px);
+    position: relative;
+  }
+
+  .auth-panel::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: 40px; right: 40px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .auth-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--cream);
+    margin-bottom: 6px;
+  }
+
+  .auth-sub { font-size: 13px; color: var(--muted); margin-bottom: 32px; }
+
+  .tabs-row {
+    display: flex;
+    gap: 0;
+    margin-bottom: 28px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 12px;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    font-family: 'Lato', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s;
+    margin-bottom: -1px;
+  }
+
+  .tab-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  .form-group { margin-bottom: 18px; }
+  .form-label { display: block; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+
+  .form-input, .form-select {
+    width: 100%;
+    padding: 12px 16px;
+    background: rgba(13,31,23,0.8);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Lato', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .form-input:focus, .form-select:focus { border-color: var(--gold); }
+  .form-select option { background: var(--forest); }
+
+  .role-selector {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .role-opt {
+    flex: 1;
+    padding: 14px;
+    background: rgba(13,31,23,0.6);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Lato', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .role-opt.selected { background: rgba(201,168,76,0.15); border-color: var(--gold); color: var(--gold); }
+  .role-opt .role-icon { font-size: 24px; display: block; margin-bottom: 6px; }
+
+  .btn-full {
+    width: 100%;
+    padding: 15px;
+    background: var(--gold);
+    color: var(--dark);
+    border: none;
+    font-family: 'Lato', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background 0.2s;
+  }
+
+  .btn-full:hover { background: var(--gold-l); }
+
+  .form-error {
+    background: rgba(248,113,113,0.15);
+    border: 1px solid var(--red);
+    color: var(--red);
+    padding: 10px 14px;
+    font-size: 13px;
+    margin-bottom: 16px;
+    display: none;
+  }
+
+  .form-error.show { display: block; }
+
+  /* ─── PROFILE TABS ─── */
+  .profile-wrap { padding: 0 60px 60px; }
+
+  .profile-header {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    padding: 40px 60px;
+    background: var(--forest);
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 32px;
+  }
+
+  .avatar-circle {
+    width: 80px; height: 80px;
+    background: var(--forest-m);
+    border: 2px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+    flex-shrink: 0;
+  }
+
+  .profile-name { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: var(--cream); }
+  .profile-role { font-size: 12px; color: var(--mint); letter-spacing: 2px; text-transform: uppercase; margin-top: 4px; }
+
+  .profile-tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
+  }
+
+  .ptab {
+    padding: 13px 24px;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    font-family: 'Lato', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    margin-bottom: -1px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .ptab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  .ptab-content { display: none; }
+  .ptab-content.active { display: block; animation: fadeIn 0.25s ease; }
+
+  /* ─── MESSAGING ─── */
+  .msg-layout {
+    display: flex;
+    height: calc(100vh - 60px);
+    margin-left: 0;
+  }
+
+  .contacts-panel {
+    width: 280px;
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+
+  .contacts-header {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid var(--border);
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    color: var(--cream);
+  }
+
+  .contact-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 20px;
+    border-bottom: 1px solid rgba(47,104,71,0.2);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .contact-item:hover, .contact-item.active { background: rgba(201,168,76,0.08); }
+  .contact-avatar { font-size: 26px; flex-shrink: 0; }
+  .contact-name { font-size: 14px; font-weight: 700; color: var(--cream); }
+  .contact-sub  { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .chat-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .chat-header {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--forest);
+  }
+
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .msg-bubble {
+    max-width: 65%;
+    padding: 12px 16px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .msg-bubble.mine {
+    background: var(--forest-l);
+    color: var(--cream);
+    align-self: flex-end;
+  }
+
+  .msg-bubble.theirs {
+    background: var(--forest);
+    color: var(--text);
+    align-self: flex-start;
+    border: 1px solid var(--border);
+  }
+
+  .msg-time { font-size: 10px; color: var(--muted); margin-top: 4px; text-align: right; }
+
+  .chat-input-row {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 12px;
+    background: var(--forest);
+  }
+
+  .chat-input {
+    flex: 1;
+    padding: 12px 16px;
+    background: var(--dark);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Lato', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .chat-input:focus { border-color: var(--gold); }
+
+  .send-btn {
+    padding: 12px 20px;
+    background: var(--gold);
+    color: var(--dark);
+    border: none;
+    font-weight: 700;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .send-btn:hover { background: var(--gold-l); }
+
+  /* ─── GUIDE ─── */
+  .guide-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 24px;
+    padding: 0 60px 60px;
+  }
+
+  .guide-card {
+    background: var(--forest);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+
+  .guide-card:hover { transform: translateY(-3px); border-color: var(--gold); }
+
+  .guide-card-banner {
+    height: 80px;
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 16px;
+  }
+
+  .guide-card-emoji { font-size: 36px; }
+  .guide-card-name  { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; color: white; }
+
+  .guide-card-body  { padding: 20px 24px 24px; }
+  .guide-card-text  { font-size: 13px; color: var(--muted); line-height: 1.65; }
+
+  .guide-card-cta {
+    margin-top: 16px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ─── GUIDE DETAIL ─── */
+  .guide-detail { padding: 0 60px 60px; display: none; }
+  .guide-detail.active { display: block; animation: fadeIn 0.3s ease; }
+
+  .guide-back {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 32px 0 20px;
+    transition: color 0.2s;
+  }
+
+  .guide-back:hover { color: var(--gold); }
+
+  .guide-hero-banner {
+    padding: 40px 48px;
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .guide-hero-banner::after {
+    content: attr(data-emoji);
+    position: absolute;
+    right: 48px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 100px;
+    opacity: 0.15;
+    pointer-events: none;
+  }
+
+  .guide-hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    font-weight: 900;
+    color: white;
+    margin-bottom: 8px;
+  }
+
+  .guide-hero-sub { font-size: 14px; color: rgba(255,255,255,0.6); }
+
+  .guide-sections { display: grid; gap: 24px; }
+
+  .guide-section {
+    background: var(--forest);
+    border: 1px solid var(--border);
+    padding: 32px;
+  }
+
+  .guide-section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .guide-section-text {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+
+  .tools-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .tool-item {
+    display: flex;
+    gap: 10px;
+    padding: 12px;
+    background: rgba(13,31,23,0.5);
+    border: 1px solid rgba(47,104,71,0.4);
+  }
+
+  .tool-icon { font-size: 20px; flex-shrink: 0; }
+  .tool-name { font-size: 13px; font-weight: 700; color: var(--cream); }
+  .tool-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .regions-list { display: grid; gap: 10px; margin-top: 8px; }
+  .region-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px;
+    background: rgba(13,31,23,0.4);
+  }
+  .region-badge { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .region-name  { font-size: 13px; font-weight: 700; color: var(--cream); }
+  .region-desc  { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* ─── ADMIN ─── */
+  .admin-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: rgba(248,113,113,0.1);
+    border: 1px solid var(--red);
+    color: var(--red);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin: 32px 60px 0;
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 16px;
+    padding: 0 60px;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+  }
+
+  .stat-card {
+    flex: 1;
+    min-width: 120px;
+    background: var(--forest-m);
+    border: 1px solid var(--border);
+    padding: 24px 20px;
+    text-align: center;
+  }
+
+  .stat-card .icon  { font-size: 28px; margin-bottom: 8px; }
+  .stat-card .value { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 700; color: var(--gold); }
+  .stat-card .name  { font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 4px; }
+
+  .admin-table {
+    margin: 0 60px 40px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .table-header {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr 2fr;
+    background: var(--forest-m);
+    padding: 12px 20px;
+    gap: 12px;
+  }
+
+  .table-col-head {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .table-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr 2fr;
+    padding: 14px 20px;
+    gap: 12px;
+    border-top: 1px solid rgba(47,104,71,0.2);
+    align-items: center;
+    transition: background 0.15s;
+  }
+
+  .table-row:hover { background: rgba(201,168,76,0.04); }
+  .table-user-name { font-size: 13px; font-weight: 700; color: var(--cream); }
+  .table-user-email{ font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .table-role-badge { display: inline-block; padding: 3px 8px; font-size: 10px; font-weight: 700; letter-spacing: 0.5px; }
+  .role-artisan { background: rgba(201,168,76,0.15); color: var(--gold); }
+  .role-student { background: rgba(122,184,147,0.15); color: var(--mint); }
+  .status-badge { display: inline-block; padding: 3px 8px; font-size: 10px; font-weight: 700; }
+  .status-actif    { background: rgba(122,184,147,0.15); color: var(--mint); }
+  .status-bloque   { background: rgba(248,113,113,0.15); color: var(--red); }
+  .status-restreint{ background: rgba(201,168,76,0.15); color: var(--gold); }
+
+  .action-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .action-btn {
+    padding: 5px 10px;
+    border: none;
+    font-family: 'Lato', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .action-btn:hover { opacity: 0.8; }
+  .btn-activer    { background: var(--forest-l); color: var(--cream); }
+  .btn-restreindre{ background: var(--forest-m); color: var(--gold); }
+  .btn-bloquer    { background: rgba(58,26,26,0.8); color: var(--red); }
+
+  /* ─── TOAST ─── */
+  .toast-container {
+    position: fixed;
+    bottom: 32px; right: 32px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .toast {
+    padding: 14px 20px;
+    background: var(--forest-m);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--gold);
+    color: var(--cream);
+    font-size: 13px;
+    font-weight: 700;
+    max-width: 340px;
+    animation: slideIn 0.3s ease;
+    backdrop-filter: blur(8px);
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(40px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  /* ─── MODAL ─── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(13,31,23,0.85);
+    z-index: 500;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.show { display: flex; }
+
+  .modal {
+    background: var(--forest);
+    border: 1px solid var(--border);
+    padding: 40px;
+    max-width: 520px;
+    width: 90%;
+    position: relative;
+    animation: fadeIn 0.25s ease;
+  }
+
+  .modal::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: 40px; right: 40px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 16px; right: 16px;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 20px;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+
+  .modal-close:hover { color: var(--cream); }
+
+  .star-selector { display: flex; gap: 8px; margin-bottom: 16px; }
+  .star-btn {
+    padding: 8px 14px;
+    background: var(--forest-m);
+    border: none;
+    color: var(--cream);
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .star-btn.active { background: var(--gold); color: var(--dark); }
+
+  /* ─── RDV LIST ─── */
+  .rdv-list { display: flex; flex-direction: column; gap: 14px; }
+
+  .rdv-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 24px;
+    background: var(--forest);
+    border: 1px solid var(--border);
+  }
+
+  .rdv-icon { font-size: 28px; flex-shrink: 0; }
+  .rdv-name { font-size: 14px; font-weight: 700; color: var(--cream); }
+  .rdv-info { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .rdv-status{ margin-left: auto; padding: 5px 12px; font-size: 11px; font-weight: 700; font-family: 'Lato', sans-serif; }
+  .rdv-confirmed { background: rgba(122,184,147,0.15); color: var(--mint); border: 1px solid var(--mint); }
+  .rdv-pending   { background: rgba(201,168,76,0.15); color: var(--gold); border: 1px solid var(--gold); }
+
+  /* ─── CATALOGUE ─── */
+  .catalogue-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+  }
+
+  .article-card {
+    background: var(--forest);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .article-card:hover { border-color: var(--gold); }
+
+  .article-img {
+    height: 100px;
+    background: var(--forest-m);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+  }
+
+  .article-body { padding: 12px; }
+  .article-name  { font-size: 14px; font-weight: 700; color: var(--cream); }
+  .article-price { font-size: 13px; color: var(--gold); font-weight: 700; margin-top: 4px; }
+  .article-desc  { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+
+  /* ─── EMPTY STATE ─── */
+  .empty-state {
+    text-align: center;
+    padding: 60px 40px;
+    color: var(--muted);
+  }
+  .empty-state .icon { font-size: 48px; margin-bottom: 16px; opacity: 0.5; }
+  .empty-state p { font-size: 14px; line-height: 1.6; }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--dark); }
+  ::-webkit-scrollbar-thumb { background: var(--forest-l); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--sage); }
+
+  /* ─── EXPLORE FILTERS ─── */
+  .filters-bar {
+    display: flex;
+    gap: 10px;
+    padding: 0 60px 24px;
+    flex-wrap: wrap;
+  }
+
+  .filter-chip {
+    padding: 8px 18px;
+    background: var(--forest);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Lato', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .filter-chip.active, .filter-chip:hover {
+    background: rgba(201,168,76,0.12);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  /* ─── AVIS ─── */
+  .avis-list { display: flex; flex-direction: column; gap: 14px; }
+  .avis-item {
+    padding: 18px 24px;
+    background: var(--forest);
+    border: 1px solid var(--border);
+  }
+  .avis-header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .avis-nom   { font-size: 14px; font-weight: 700; color: var(--cream); }
+  .avis-stars { color: var(--gold); font-size: 14px; margin-left: auto; }
+  .avis-text  { font-size: 13px; color: var(--muted); line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<!-- ═══ BACKGROUND ZELLIGE GÉOMÉTRIQUE ANIMÉ ═══ -->
+<div class="bg-canvas">
+  <svg viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <pattern id="zellige" x="0" y="0" width="80" height="80" patternUnits="userSpaceOnUse">
+        <!-- Star pattern inspired by Moroccan zellige -->
+        <g fill="none" stroke="rgba(201,168,76,0.06)" stroke-width="0.8">
+          <polygon points="40,2 50,30 78,30 56,48 64,76 40,60 16,76 24,48 2,30 30,30" />
+          <polygon points="40,18 46,36 64,36 50,47 56,64 40,54 24,64 30,47 16,36 34,36" opacity="0.5"/>
+          <line x1="40" y1="0" x2="40" y2="80"/>
+          <line x1="0" y1="40" x2="80" y2="40"/>
+          <line x1="0" y1="0" x2="80" y2="80" opacity="0.4"/>
+          <line x1="80" y1="0" x2="0" y2="80" opacity="0.4"/>
+        </g>
+      </pattern>
+      <pattern id="arabesque" x="0" y="0" width="120" height="120" patternUnits="userSpaceOnUse">
+        <g fill="none" stroke="rgba(74,140,92,0.04)" stroke-width="1">
+          <path d="M60,10 Q80,30 70,60 Q80,90 60,110 Q40,90 50,60 Q40,30 60,10Z"/>
+          <path d="M10,60 Q30,40 60,50 Q90,40 110,60 Q90,80 60,70 Q30,80 10,60Z"/>
+          <circle cx="60" cy="60" r="30" opacity="0.5"/>
+          <circle cx="60" cy="60" r="15" opacity="0.3"/>
+        </g>
+      </pattern>
+      <!-- Radial light effect from top-left -->
+      <radialGradient id="glow1" cx="15%" cy="20%" r="40%">
+        <stop offset="0%"  stop-color="rgba(47,104,71,0.25)"/>
+        <stop offset="100%" stop-color="transparent"/>
+      </radialGradient>
+      <radialGradient id="glow2" cx="85%" cy="75%" r="35%">
+        <stop offset="0%"  stop-color="rgba(201,168,76,0.08)"/>
+        <stop offset="100%" stop-color="transparent"/>
+      </radialGradient>
+    </defs>
+
+    <!-- Base geometric patterns -->
+    <rect width="100%" height="100%" fill="url(#zellige)"/>
+    <rect width="100%" height="100%" fill="url(#arabesque)"/>
+
+    <!-- Glow overlays -->
+    <rect width="100%" height="100%" fill="url(#glow1)"/>
+    <rect width="100%" height="100%" fill="url(#glow2)"/>
+
+    <!-- Decorative gold accent lines -->
+    <line x1="0" y1="0" x2="200" y2="200" stroke="rgba(201,168,76,0.04)" stroke-width="80"/>
+    <line x1="0" y1="900" x2="300" y2="600" stroke="rgba(47,104,71,0.08)" stroke-width="60"/>
+  </svg>
+  <div class="bg-gradient-overlay"></div>
+</div>
+
+<!-- ═══ TOAST CONTAINER ═══ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ═══ MODALS ═══ -->
+<!-- RDV Modal -->
+<div class="modal-overlay" id="rdvModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('rdvModal')">✕</button>
+    <div class="modal-title">🗓 Réserver un rendez-vous</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:24px;" id="rdvModalSub"></p>
+    <div class="form-group">
+      <label class="form-label">Choisir un créneau</label>
+      <select class="form-select" id="rdvCreneau">
+        <option>Lun 09:00</option><option>Lun 11:00</option><option>Lun 14:00</option>
+        <option>Mar 09:00</option><option>Mar 14:00</option><option>Mer 10:00</option>
+        <option>Jeu 09:00</option><option>Jeu 15:00</option><option>Ven 10:00</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Message (optionnel)</label>
+      <textarea class="form-input" id="rdvMessage" rows="3" placeholder="Précisez votre niveau, vos attentes..." style="resize:none;"></textarea>
+    </div>
+    <button class="btn-full" onclick="confirmRDV()">✅ Confirmer le rendez-vous</button>
+  </div>
+</div>
+
+<!-- Eval Modal -->
+<div class="modal-overlay" id="evalModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('evalModal')">✕</button>
+    <div class="modal-title">⭐ Évaluer un artisan</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:20px;" id="evalModalSub"></p>
+    <div class="form-group">
+      <label class="form-label">Note</label>
+      <div class="star-selector" id="starSelector">
+        <button class="star-btn" onclick="setNote(1)">1★</button>
+        <button class="star-btn active" onclick="setNote(2)">2★</button>
+        <button class="star-btn" onclick="setNote(3)">3★</button>
+        <button class="star-btn" onclick="setNote(4)">4★</button>
+        <button class="star-btn" onclick="setNote(5)">5★</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Commentaire</label>
+      <textarea class="form-input" id="evalComment" rows="3" placeholder="Votre expérience avec cet artisan..." style="resize:none;"></textarea>
+    </div>
+    <button class="btn-full" onclick="submitEval()">Envoyer l'évaluation</button>
+  </div>
+</div>
+
+<!-- Article Modal -->
+<div class="modal-overlay" id="articleModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('articleModal')">✕</button>
+    <div class="modal-title" id="articleModalTitle">Ajouter un article</div>
+    <div class="form-group">
+      <label class="form-label">Nom de l'article</label>
+      <input class="form-input" id="articleNom" type="text" placeholder="Ex : Tagine en terre cuite">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Prix (DH)</label>
+      <input class="form-input" id="articlePrix" type="number" placeholder="150">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <textarea class="form-input" id="articleDesc" rows="3" style="resize:none;" placeholder="Description de la pièce..."></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Emoji représentatif</label>
+      <input class="form-input" id="articleEmoji" type="text" placeholder="🏺" maxlength="4">
+    </div>
+    <button class="btn-full" onclick="saveArticle()">💾 Enregistrer</button>
+  </div>
+</div>
+
+<!-- ═══ SIDEBAR ═══ -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <span class="short">ⵜ</span>
+    <span class="long">TAWURI</span>
+  </div>
+
+  <button class="nav-btn active" onclick="showPage('home')" id="nav-home">
+    <span class="icon">🏠</span><span class="label">Accueil</span>
+  </button>
+  <button class="nav-btn" onclick="showPage('explorer')" id="nav-explorer">
+    <span class="icon">🔍</span><span class="label">Explorer</span>
+  </button>
+  <button class="nav-btn" onclick="showPage('guide')" id="nav-guide">
+    <span class="icon">📖</span><span class="label">Guide Artisanal</span>
+  </button>
+  <button class="nav-btn" onclick="showPage('msg')" id="nav-msg">
+    <span class="icon">💬</span><span class="label">Messagerie</span>
+  </button>
+
+  <div class="nav-divider"></div>
+
+  <button class="nav-btn" onclick="showPage('profile')" id="nav-profile" style="display:none;">
+    <span class="icon">👤</span><span class="label">Mon Profil</span>
+  </button>
+  <button class="nav-btn" onclick="showPage('admin')" id="nav-admin" style="display:none;">
+    <span class="icon">🔒</span><span class="label">Administration</span>
+  </button>
+  <button class="nav-btn" onclick="showPage('auth')" id="nav-auth">
+    <span class="icon">🔑</span><span class="label">Connexion</span>
+  </button>
+  <button class="nav-btn" onclick="logout()" id="nav-logout" style="display:none;">
+    <span class="icon">🚪</span><span class="label">Déconnexion</span>
+  </button>
+</nav>
+
+<!-- ═══ MAIN ═══ -->
+<div id="app">
+  <main class="main-content">
+
+    <!-- ─ PAGE ACCUEIL ─ -->
+    <div class="page active" id="page-home">
+      <section class="hero">
+        <div class="hero-tag">Plateforme de l'artisanat marocain authentique</div>
+        <h1 class="hero-title">
+          <span class="tifinagh">ⵜⴰⵡⵓⵔⵉ</span>
+          <span class="main-word">TAW</span><span class="accent">URI</span>
+        </h1>
+        <p class="hero-subtitle">
+          Rencontrez les maîtres artisans du Maroc. Apprenez, réservez, créez.<br>
+          Un pont entre l'héritage millénaire et les générations futures.
+        </p>
+        <div class="hero-actions">
+          <button class="btn-primary" onclick="showPage('explorer')">Explorer les artisans</button>
+          <button class="btn-secondary" onclick="showPage('auth')">Rejoindre la plateforme</button>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat-item">
+            <div class="stat-number" id="heroStatArtisans">0</div>
+            <div class="stat-label">Artisans</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number" id="heroStatRdvs">0</div>
+            <div class="stat-label">Rendez-vous</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">6</div>
+            <div class="stat-label">Artisanats</div>
+          </div>
+        </div>
+
+        <div class="hero-crafts">
+          <div class="craft-pill" onclick="filterAndShow('poterie')"><span class="emoji">🏺</span> Poterie</div>
+          <div class="craft-pill" onclick="filterAndShow('tissage')"><span class="emoji">🪡</span> Tissage</div>
+          <div class="craft-pill" onclick="filterAndShow('bijoux')"><span class="emoji">🪙</span> Bijouterie</div>
+          <div class="craft-pill" onclick="filterAndShow('bois')"><span class="emoji">🪵</span> Bois sculpté</div>
+          <div class="craft-pill" onclick="filterAndShow('maroquinerie')"><span class="emoji">🎨</span> Maroquinerie</div>
+          <div class="craft-pill" onclick="filterAndShow('zellige')"><span class="emoji">🪔</span> Zellige</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ─ PAGE EXPLORER ─ -->
+    <div class="page" id="page-explorer">
+      <div class="section-header">
+        <div class="section-tag">Découvrir</div>
+        <h2 class="section-title">Explorer les artisans</h2>
+      </div>
+      <div class="filters-bar" id="filtersBar">
+        <div class="filter-chip active" onclick="filterArtisans('tous', this)">Tous</div>
+        <div class="filter-chip" onclick="filterArtisans('poterie', this)">🏺 Poterie</div>
+        <div class="filter-chip" onclick="filterArtisans('tissage', this)">🪡 Tissage</div>
+        <div class="filter-chip" onclick="filterArtisans('bijoux', this)">🪙 Bijouterie</div>
+        <div class="filter-chip" onclick="filterArtisans('bois', this)">🪵 Bois</div>
+        <div class="filter-chip" onclick="filterArtisans('maroquinerie', this)">🎨 Maroquinerie</div>
+        <div class="filter-chip" onclick="filterArtisans('zellige', this)">🪔 Zellige</div>
+      </div>
+      <div class="cards-grid" id="artisansGrid">
+        <!-- filled by JS -->
+      </div>
+    </div>
+
+    <!-- ─ PAGE GUIDE ─ -->
+    <div class="page" id="page-guide">
+      <div id="guideList">
+        <div class="section-header">
+          <div class="section-tag">Patrimoine</div>
+          <h2 class="section-title">Guide Artisanal Marocain</h2>
+        </div>
+        <div class="guide-grid" id="guideGrid">
+          <!-- filled by JS -->
+        </div>
+      </div>
+      <div id="guideDetailWrap"></div>
+    </div>
+
+    <!-- ─ PAGE MESSAGERIE ─ -->
+    <div class="page" id="page-msg">
+      <div class="msg-layout">
+        <div class="contacts-panel">
+          <div class="contacts-header">💬 Conversations</div>
+          <div id="contactsList"></div>
+        </div>
+        <div class="chat-panel">
+          <div class="chat-header" id="chatHeader">
+            <span style="font-size:28px;">💬</span>
+            <div>
+              <div style="font-size:15px;font-weight:700;color:var(--cream);">Messagerie TAWURI</div>
+              <div style="font-size:12px;color:var(--muted);">Sélectionnez un contact</div>
+            </div>
+          </div>
+          <div class="chat-messages" id="chatMessages">
+            <div class="empty-state">
+              <div class="icon">💬</div>
+              <p>Sélectionnez un contact pour commencer<br>une conversation.</p>
+            </div>
+          </div>
+          <div class="chat-input-row">
+            <input class="chat-input" id="chatInput" placeholder="Écrire un message... (Entrée pour envoyer)" onkeydown="if(event.key==='Enter')sendMessage()">
+            <button class="send-btn" onclick="sendMessage()">➤</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─ PAGE AUTH ─ -->
+    <div class="page" id="page-auth">
+      <div class="auth-wrap">
+        <div class="auth-panel">
+          <div class="auth-title">Bienvenue sur TAWURI</div>
+          <div class="auth-sub">La plateforme de l'artisanat marocain authentique</div>
+
+          <div class="tabs-row">
+            <button class="tab-btn active" onclick="switchAuthTab('login')">Connexion</button>
+            <button class="tab-btn" onclick="switchAuthTab('register')">Inscription</button>
+          </div>
+
+          <!-- LOGIN -->
+          <div id="loginForm">
+            <div class="form-error" id="loginError"></div>
+            <div class="form-group">
+              <label class="form-label">Email Gmail</label>
+              <input class="form-input" id="loginEmail" type="email" placeholder="votremail@gmail.com">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Mot de passe</label>
+              <input class="form-input" id="loginPwd" type="password" placeholder="••••••••">
+            </div>
+            <button class="btn-full" onclick="doLogin()">Se connecter</button>
+            <p style="text-align:center;font-size:12px;color:var(--muted);margin-top:14px;">
+              Code Admin : <strong style="color:var(--gold);">4444</strong> — Email : <strong style="color:var(--gold);">admin@tawuri.ma</strong>
+            </p>
+          </div>
+
+          <!-- REGISTER -->
+          <div id="registerForm" style="display:none;">
+            <div class="form-error" id="registerError"></div>
+            <div class="form-group">
+              <label class="form-label">Vous êtes</label>
+              <div class="role-selector">
+                <div class="role-opt selected" id="roleStudent" onclick="selectRole('je')">
+                  <span class="role-icon">🧑‍🎓</span>
+                  Étudiant
+                </div>
+                <div class="role-opt" id="roleArtisan" onclick="selectRole('artisan')">
+                  <span class="role-icon">🏺</span>
+                  Artisan
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nom complet</label>
+              <input class="form-input" id="regNom" type="text" placeholder="Votre nom">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Gmail</label>
+              <input class="form-input" id="regEmail" type="email" placeholder="votremail@gmail.com">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Mot de passe (min. 8 caractères)</label>
+              <input class="form-input" id="regPwd" type="password" placeholder="••••••••">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Ville</label>
+              <select class="form-select" id="regVille">
+                <option value="">Choisir une ville</option>
+                <option>Marrakech</option><option>Fès</option><option>Rabat</option>
+                <option>Agadir</option><option>Ouarzazate</option><option>Tiznit</option>
+                <option>Essaouira</option><option>Casablanca</option>
+              </select>
+            </div>
+            <div id="artisanFields" style="display:none;">
+              <div class="form-group">
+                <label class="form-label">Spécialité</label>
+                <select class="form-select" id="regSpec">
+                  <option value="">Choisir une spécialité</option>
+                  <option value="poterie">🏺 Poterie</option>
+                  <option value="tissage">🪡 Tissage / Tapis</option>
+                  <option value="bijoux">🪙 Bijouterie</option>
+                  <option value="bois">🪵 Bois sculpté</option>
+                  <option value="maroquinerie">🎨 Maroquinerie</option>
+                  <option value="zellige">🪔 Zellige</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Biographie courte</label>
+                <textarea class="form-input" id="regBio" rows="2" style="resize:none;" placeholder="Décrivez votre parcours artisanal..."></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Prix de base (DH)</label>
+                <input class="form-input" id="regPrix" type="number" placeholder="150">
+              </div>
+            </div>
+            <button class="btn-full" onclick="doRegister()">Créer mon compte</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─ PAGE PROFIL ─ -->
+    <div class="page" id="page-profile">
+      <div class="profile-header">
+        <div class="avatar-circle" id="profileAvatar">🧑‍🎓</div>
+        <div>
+          <div class="profile-name" id="profileName">—</div>
+          <div class="profile-role" id="profileRole">—</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;" id="profileEmail">—</div>
+        </div>
+      </div>
+      <div class="profile-wrap">
+        <div class="profile-tabs" id="profileTabs">
+          <!-- tabs injected by JS -->
+        </div>
+        <div id="profileContent">
+          <!-- content injected by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ─ PAGE ADMIN ─ -->
+    <div class="page" id="page-admin">
+      <div class="admin-badge">🔒 Interface Administrateur TAWURI — Accès restreint</div>
+      <div class="section-header">
+        <div class="section-tag">Administration</div>
+        <h2 class="section-title">Gestion TAWURI</h2>
+      </div>
+
+      <div class="stats-row" id="adminStats"></div>
+
+      <div style="padding:0 60px;margin-bottom:24px;">
+        <h3 style="font-family:'Playfair Display',serif;font-size:20px;color:var(--cream);margin-bottom:16px;">Gestion des comptes</h3>
+      </div>
+      <div class="admin-table">
+        <div class="table-header">
+          <div class="table-col-head">Utilisateur</div>
+          <div class="table-col-head">Rôle</div>
+          <div class="table-col-head">Ville</div>
+          <div class="table-col-head">Statut</div>
+          <div class="table-col-head">Actions</div>
+        </div>
+        <div id="adminUsersTable"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+const state = {
+  currentUser: null,
+  users: [],
+  artisans: [],
+  rdvs: [],
+  evaluations: [],
+  articles: [],
+  messages: {},
+  statuts: {},
+  currentFilter: 'tous',
+  currentChat: null,
+  currentNote: 2,
+  currentRdvArtisan: null,
+  currentEvalArtisan: null,
+  editingArticleIdx: null,
+};
+
+const EMOJI_MAP = {
+  poterie:'🏺', tissage:'🪡', bijoux:'🪙', bois:'🪵', maroquinerie:'🎨', zellige:'🪔'
+};
+
+const GUIDE_DATA = {
+  poterie: {
+    emoji: '🏺', nom: 'La Poterie Marocaine',
+    couleur: '#8B4513', couleur2: '#D2691E',
+    intro: "L'un des artisanats les plus anciens du Maroc, avec des traces remontant à plus de 5 000 ans. De Fès à Safi, en passant par le Haut Atlas, la poterie marocaine est un langage symbolique millénaire façonné dans l'argile.",
+    histoire: "La poterie marocaine remonte au Néolithique. Fès s'impose comme capitale de la céramique émaillée sous les Idrissides. Les femmes berbères du Haut Atlas perpétuent l'art du façonnage à la main selon des gestes transmis depuis des millénaires. Chaque motif géométrique constitue un langage symbolique codé : le losange symbolise la fertilité, le zigzag évoque l'eau, la croix représente les quatre directions cardinales.",
+    techniques: "L'argile rouge de Safi, l'argile blanche de Fès, l'argile verte de Tamegroute. Colombinage, modelage au tour (dawwara), moulage. L'engobe permet des effets de dégradé uniques. Cuisson à bois (furn) à 700–950°C. Polissage à la pierre de galet avant cuisson.",
+    symbolisme: "Le losange (tafout) : soleil et fertilité. Le triangle (iziker) : la montagne. Le zigzag (zfek) : l'eau. La khamsa repousse le mauvais œil. Le bleu cobalt évoque la sagesse divine, le vert sacré la couleur du Prophète.",
+    conservation: "Nettoyage à l'eau tiède et savon neutre pH7. Jamais de tampons abrasifs. Cuire les tagines en les culottant 12h dans l'eau froide. Éviter les chocs thermiques. Stocker dans un endroit sec.",
+    outils: [
+      ['🔄 Tour de potier (dawwara)', 'Façonnage rapide et symétrique'],
+      ['🪨 Galets de polissage', 'Brillance naturelle avant cuisson'],
+      ['🔥 Four traditionnel (furn)', 'Cuisson à bois 700–950°C'],
+      ['🖌️ Pinceaux en poils naturels', 'Application des pigments'],
+      ['📐 Moules en plâtre', 'Formes répétitives : tagines, assiettes'],
+      ['⚗️ Pigments naturels', 'Cobalt (bleu), oxyde de fer (rouge)'],
+    ],
+    regions: [
+      ['🌿 Fès', 'Capitale mondiale. Le quartier Ain Khail abrite 400+ ateliers.'],
+      ['🌸 Safi', 'Céramiques polychromes depuis le XVIe siècle.'],
+      ['🟢 Tamegroute', 'Poterie au vert profond unique aux oxydes de manganèse.'],
+      ['🏔️ Haut Atlas', 'Poterie berbère façonnée exclusivement par les femmes.'],
+      ['🌺 Marrakech', 'Fusion andalouse-berbère. Souk des potiers vivant.'],
+    ],
+    tawuri: "Sur TAWURI, Fatima Ouhaddou vous accueille dans son atelier de Marrakech. Séances d'initiation à partir de 150 DH.",
+  },
+  tissage: {
+    emoji: '🪡', nom: 'Le Tissage Marocain',
+    couleur: '#722F37', couleur2: '#C84B31',
+    intro: "Pratiqué depuis plus de 4 000 ans par les Berbères du Haut et Moyen Atlas, le tapis marocain est le récit d'une vie, d'une lignée, d'un territoire.",
+    histoire: "Les premières traces de tissage remontent au IVe millénaire av. J.-C. Les femmes tisserandes transmettent leur savoir de mère en fille. Sous les Mérinides, Rabat devient capitale du tapis de prestige grâce aux artisans andalous. Le nœud symétrique turc et les dessins floraux enrichissent l'héritage berbère.",
+    techniques: "Métier à tisser horizontal (berbère) ou vertical (citadin). Laine de mouton filée à la main, mordancée au sulfate d'aluminium. Nœuds symétriques (tapis de Rabat) ou asymétriques. Kilim (tissage plat sans nœuds). Tapis de haute laine au velours épais.",
+    symbolisme: "Le losange central (amqran) symbolise la demeure. Les frises d'étoiles évoquent le ciel nocturne. Le rouge sang représente la vitalité. Le blanc la pureté. Les franges (tizwatin) protègent contre le mauvais œil.",
+    conservation: "Aspiration légère côté pile. Retourner annuellement. Ventiler dans un endroit ombragé. Éviter l'humidité. Nettoyer les taches fraîches à l'eau froide sans frotter.",
+    outils: [
+      ['🪡 Métier à tisser horizontal', 'Tapis berbères, kilims au sol'],
+      ['⬆️ Métier à tisser vertical', 'Tapis de Rabat, haute laine'],
+      ['🪢 Navette (adil)', 'Passe le fil de trame entre les chaînes'],
+      ['🔵 Bobines de laine', 'Laine de mouton filée et mordancée'],
+      ['📐 Règle de densité', 'Contrôle le nombre de nœuds par dm²'],
+      ['✂️ Ciseaux courbés', 'Tonte pour égaliser le velours'],
+    ],
+    regions: [
+      ['🏔️ Haut Atlas', 'Kilims berbères aux motifs géométriques bruts.'],
+      ['🌸 Rabat', 'Tapis de prestige à velours dense, motifs floraux classiques.'],
+      ['🌿 Azilal', 'Tapis contemporain aux couleurs vives, design épuré.'],
+      ['🌺 Marrakech', 'Berbère moderne : laine naturelle, motifs abstraits.'],
+      ['🏛️ Fès', 'Broderies au point de croix sur fond blanc (point fassi).'],
+    ],
+    tawuri: "Sur TAWURI, Khadija Ait Benhaddou propose des ateliers de tissage berbère à Ouarzazate. Séances à partir de 120 DH.",
+  },
+  bijoux: {
+    emoji: '🪙', nom: 'La Bijouterie Berbère',
+    couleur: '#1a3a5c', couleur2: '#2e6da4',
+    intro: "L'argent, le corail et l'ambre constituent la trinité sacrée de la bijouterie berbère. Chaque pièce est un talisman autant qu'un ornement.",
+    histoire: "La bijouterie berbère remonte à l'Antiquité. L'argent est préféré à l'or — plus proche de la lune et des forces féminines. Les bijoux berbères sont des marqueurs identitaires : chaque tribu possède ses propres formes. Les tizerzaï (fibules) maintiennent le vêtement traditionnel.",
+    techniques: "Fonte à la cire perdue (fonte directe). Filigrane (fils d'argent torsadés). Nielle (incrustation d'un alliage noir sulfuré). Gravure au burin. Cabochons de corail et d'ambre sertis à la résine.",
+    symbolisme: "Le corail rouge protège contre le mauvais œil. L'ambre jaune capte les énergies positives. La main de Fatima (khamsa) est le symbole le plus répandu. L'œil en verre bleu repousse le regard envieux.",
+    conservation: "Polir l'argent avec un chiffon doux. Éviter les produits chimiques. Stocker dans un sachet anti-oxydation. Éloigner de l'humidité.",
+    outils: [
+      ['🔨 Marteau de bijoutier', 'Frappe sur bigorne pour former les pièces'],
+      ['🔥 Chalumeau', 'Soudure et recuit de l\'argent'],
+      ['📐 Burin', 'Gravure des motifs décoratifs'],
+      ['🔬 Loupe de bijoutier', 'Travail de précision sur le filigrane'],
+      ['⚗️ Bain d\'acide', 'Décapage et nettoyage de l\'argent'],
+      ['🪨 Bigorne et tas', 'Enclumes pour forger et arrondir'],
+    ],
+    regions: [
+      ['🌺 Tiznit', 'Capitale de l\'argent. 200+ ateliers de bijoutiers.'],
+      ['🏔️ Tafraoute', 'Bijoux en argent et corail des Aït Baha.'],
+      ['🌊 Essaouira', 'Influences sahariennes, ambre et corail du Sahara.'],
+      ['🌸 Fès', 'Joaillerie citadine en or et argent filigranée.'],
+      ['🌿 Ouarzazate', 'Bijoux ksar en argent massif aux motifs sahariens.'],
+    ],
+    tawuri: "Sur TAWURI, Amina Tachfin, bijoutière de Tiznit, vous initie à la fabrication d'un pendentif en argent. À partir de 200 DH.",
+  },
+  bois: {
+    emoji: '🪵', nom: 'Le Bois Sculpté Marocain',
+    couleur: '#3B2314', couleur2: '#7B5E3B',
+    intro: "Le thuya d'Essaouira, le cèdre de l'Atlas et le noyer de Fès : trois essences nobles qui portent la tradition de la sculpture sur bois marocaine.",
+    histoire: "La sculpture sur bois est au cœur de l'architecture marocaine depuis le IXe siècle. Les plafonds à caissons en cèdre peint des mosquées mérinides sont des chefs-d'œuvre absolus. Essaouira est la capitale mondiale de la marqueterie de thuya.",
+    techniques: "Marqueterie : incrustation de pièces de bois de différentes essences. Sculpture en bas-relief et haut-relief. Tournage pour les colonnes. Moucharabiehs : treillis géométriques filtrant la lumière.",
+    symbolisme: "L'arabesques végétale : la vigne et les volutes florales évoquent le jardin paradisiaque. Les entrelacs géométriques : l'infini et la perfection divine. Le thuya veiné : l'unicité de chaque pièce comme celle de l'âme humaine.",
+    conservation: "Entretien à la cire d'abeille naturelle 2x/an. Éviter l'humidité et les chocs thermiques. Protection contre les xylophages (xylophène tous les 5 ans). Vitres filtrantes contre les UV.",
+    outils: [
+      ['🪚 Scie à chantourner', 'Découpe des formes géométriques complexes'],
+      ['🔨 Maillet de sculpteur', 'Frappe les ciseaux pour enlever la matière'],
+      ['🪛 Ciseaux à bois (naqqche)', 'Ciselure directe, reliefs fins'],
+      ['🔄 Tour à bois', 'Tournage des colonnes et objets cylindriques'],
+      ['🪵 Rabot et plane', 'Aplanissement avant décoration'],
+      ['✨ Cire d\'abeille', 'Finition et protection naturelle'],
+    ],
+    regions: [
+      ['🌊 Essaouira', 'Capitale mondiale de la marqueterie de thuya.'],
+      ['🌸 Fès', 'Plafonds en cèdre, portes sculptées, moucharabiehs.'],
+      ['🌺 Marrakech', 'Portes en noyer sculpté, meubles incrustés.'],
+      ['🏛️ Tétouan', 'Tradition andalouse des boiseries peintes.'],
+      ['⛰️ Ifrane', 'Menuiserie en cèdre de l\'Atlas.'],
+    ],
+    tawuri: "Sur TAWURI, Youssef Marrakchi, sculpteur d'Essaouira spécialisé en thuya, vous guide. Séances à partir de 180 DH.",
+  },
+  maroquinerie: {
+    emoji: '🎨', nom: 'La Maroquinerie Marocaine',
+    couleur: '#3B1F0A', couleur2: '#8B4513',
+    intro: "La tannerie Chouara de Fès est l'un des sites industriels les plus anciens du monde. Le cuir marocain a donné son nom à une industrie mondiale : le maroquin.",
+    histoire: "Fondée au XIe siècle, la tannerie Chouara utilise des procédés médiévaux inchangés. Louis XIV possédait des centaines de volumes reliés en maroquin de Fès. Les grandes maisons de luxe font appel aux tanneries marocaines pour leur savoir-faire unique.",
+    techniques: "Tannage végétal : chaux vive, ammoniaque de pigeon, tan de mimosa (15-30 jours). Teinture naturelle : safran, grenade, indigo. Repoussé, broderie de fils d'or (tatriz), pyrogravure.",
+    symbolisme: "La babouche jaune : appartenance à la bourgeoisie de Fès. Le rouge : passion et sacré pour les cérémonies. Le blanc : culte et espaces religieux.",
+    conservation: "Crème nourrissante pour cuir végétal. Protéger de la pluie et de l'humidité. Éviter la chaleur directe. Rembourrer les sacs pour conserver leur forme.",
+    outils: [
+      ['🔨 Outil à repousser', 'Estampage de motifs à l\'aide de matrices métalliques'],
+      ['✂️ Tranchet', 'Coupe le cuir avec précision'],
+      ['🪡 Alène et fil de lin ciré', 'Couture à la sellerie'],
+      ['🔥 Pyrograveur', 'Motifs gravés au feu sur cuir épais'],
+      ['🖌️ Applicateur de teinture', 'Colorants naturels à la main'],
+      ['✨ Pierre à polir', 'Finition brillante des tranches de cuir'],
+    ],
+    regions: [
+      ['🌸 Fès', 'Tannerie Chouara, capitale mondiale du cuir végétal.'],
+      ['🌺 Marrakech', 'Souk de la babouche, poufs, sacs en cuir coloré.'],
+      ['🌊 Essaouira', 'Maroquinerie fine et sandales artisanales.'],
+      ['🌿 Tiznit', 'Ceintures et étuis en cuir façon saharienne.'],
+      ['🏛️ Casablanca', 'Ateliers contemporains de maroquinerie haut de gamme.'],
+    ],
+    tawuri: "Sur TAWURI, Hassan Tazi, maroquinier de Fès, vous fait découvrir l'art du cuir. Séances à partir de 160 DH.",
+  },
+  zellige: {
+    emoji: '🪔', nom: 'Le Zellige Marocain',
+    couleur: '#0d4f3c', couleur2: '#1a8a6e',
+    intro: "Le zellige est une théologie géométrique. Ses entrelacs infinis évoquent l'unicité divine. Contempler un panneau de zellige, c'est accéder à un état de contemplation proche de la prière.",
+    histoire: "Développé à Fès sous les Mérinides (XIIIe s.), le zellige orne mosquées, palais et riads. Chaque tesselle est taillée à la main au marteau-ciseau. Un zelligiste expérimenté produit 400 tesselles par jour.",
+    techniques: "Faïence émaillée taillée à la marteline (ta'jira). Double cuisson à 950–1050°C. Assembly face cachée (jef) selon le patron (khatm). Jointoiement au mortier de chaux blanche.",
+    symbolisme: "L'entrelacs infini (twassel) : l'unicité divine. L'étoile à 8 branches (khatam Suleïman) : les 8 portes du paradis. Le vert sacré : couleur du Prophète. Le bleu cobalt : sagesse et protection.",
+    conservation: "Eau chaude et savon neutre pH7. Jamais de vinaigre ni d'acide. Cire de protection pour marbre 1x/an. Rejointoiement par un zelligiste en cas de tesselle décollée.",
+    outils: [
+      ['🔨 Marteline (ta\'jira)', 'Marteau-ciseau spécial pour tailler les tesselles'],
+      ['📐 Gabarits de forme', 'Modèles pour les 30+ formes géométriques standard'],
+      ['🪣 Mortier de chaux', 'Jointoiement et fixation'],
+      ['📏 Niveau et équerre', 'Planéité parfaite des panneaux'],
+      ['🎨 Émaux colorés (mina)', 'Cobalt, cuivre, antimoine, manganèse'],
+      ['🔥 Four à faïence', 'Double cuisson 950–1050°C'],
+    ],
+    regions: [
+      ['🌸 Fès', 'Capitale mondiale. Quartier Ain Nokbi : 200+ ateliers.'],
+      ['🏛️ Meknès', 'Zellige royal ornant les mausolées et portes monumentales.'],
+      ['🌊 Casablanca', 'Grande Mosquée Hassan II — zellige moderne.'],
+      ['🌺 Marrakech', 'Zellige des palais et riads, associé au tadelakt.'],
+      ['🏛️ Rabat', 'Tour Hassan — symbole national.'],
+    ],
+    tawuri: "Sur TAWURI, Aicha Tafoukt, maîtresse zelligiste de Fès, vous fait découvrir cet art. Séances à partir de 250 DH.",
+  },
+};
+
+const VILLES = ['Marrakech','Fès','Rabat','Agadir','Ouarzazate','Tiznit','Essaouira','Casablanca'];
+const CRENEAUX = ['Lun 09:00','Lun 11:00','Lun 14:00','Mar 09:00','Mar 14:00','Mer 10:00','Jeu 09:00','Jeu 15:00','Ven 10:00'];
+const GOOGLE_DOMAINS = ['gmail.com','googlemail.com'];
+
+// ═══════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════
+function isGmail(email) {
+  const parts = email.split('@');
+  if(parts.length !== 2) return false;
+  return GOOGLE_DOMAINS.includes(parts[1].toLowerCase());
+}
+
+function isValidEmail(email) {
+  return /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/.test(email);
+}
+
+function toast(msg, type='normal') {
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.style.borderLeftColor = type === 'error' ? 'var(--red)' : 'var(--gold)';
+  t.textContent = msg;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+function getStatut(email) {
+  return state.statuts[email] || 'Actif';
+}
+
+function setStatut(email, val) {
+  state.statuts[email] = val;
+  renderAdmin();
+}
+
+function artisanNote(email) {
+  const ev = state.evaluations.filter(e => e.artisanEmail === email);
+  if(!ev.length) return null;
+  return ev.reduce((s,e) => s + e.note, 0) / ev.length;
+}
+
+function starsHTML(note) {
+  if(!note) return '';
+  const r = Math.round(note);
+  return '★'.repeat(r) + '☆'.repeat(5-r);
+}
+
+function specKey(specLabel) {
+  const m = {'🏺 Poterie':'poterie','🪡 Tissage / Tapis':'tissage','🪙 Bijouterie':'bijoux','🪵 Bois sculpté':'bois','🎨 Maroquinerie':'maroquinerie','🪔 Zellige':'zellige'};
+  return m[specLabel] || specLabel.toLowerCase();
+}
+
+function avatarFor(artisan) {
+  const k = specKey(artisan.spec || '');
+  return EMOJI_MAP[k] || '🏺';
+}
+
+// ═══════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const p = document.getElementById('page-' + id);
+  if(p) p.classList.add('active');
+  const nb = document.getElementById('nav-' + id);
+  if(nb) nb.classList.add('active');
+
+  if(id === 'explorer')  renderExplorer();
+  if(id === 'guide')     renderGuide();
+  if(id === 'msg')       renderMessaging();
+  if(id === 'profile')   renderProfile();
+  if(id === 'admin')     renderAdmin();
+  if(id === 'home')      updateHomeStats();
+}
+
+// ═══════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════
+let selectedRole = 'je';
+
+function switchAuthTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', (i===0 && tab==='login') || (i===1 && tab==='register')));
+  document.getElementById('loginForm').style.display    = tab === 'login' ? 'block' : 'none';
+  document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
+}
+
+function selectRole(r) {
+  selectedRole = r;
+  document.getElementById('roleStudent').classList.toggle('selected', r === 'je');
+  document.getElementById('roleArtisan').classList.toggle('selected', r === 'artisan');
+  document.getElementById('artisanFields').style.display = r === 'artisan' ? 'block' : 'none';
+}
+
+function showErr(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 4000);
+}
+
+function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pwd   = document.getElementById('loginPwd').value;
+
+  // Admin
+  if(email === 'admin@tawuri.ma' && pwd === '4444') {
+    state.currentUser = { role:'admin', nom:'Administrateur', email, avatar:'🔒' };
+    afterLogin();
+    return;
+  }
+
+  // Check users
+  const all = [...state.users, ...state.artisans];
+  const user = all.find(u => u.email === email && u.pwd === pwd);
+  if(!user) { showErr('loginError', '❌ Email ou mot de passe incorrect.'); return; }
+
+  const st = getStatut(email);
+  if(st === 'Bloqué') { showErr('loginError', '🚫 Compte bloqué. Contactez support@tawuri.ma'); return; }
+
+  state.currentUser = user;
+  afterLogin();
+}
+
+function afterLogin() {
+  const u = state.currentUser;
+  toast(`✅ Bienvenue ${u.nom} !`);
+  document.getElementById('nav-profile').style.display = 'flex';
+  document.getElementById('nav-auth').style.display    = 'none';
+  document.getElementById('nav-logout').style.display  = 'flex';
+  if(u.role === 'admin') document.getElementById('nav-admin').style.display = 'flex';
+  showPage('profile');
+}
+
+function doRegister() {
+  const nom   = document.getElementById('regNom').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const pwd   = document.getElementById('regPwd').value;
+  const ville = document.getElementById('regVille').value;
+
+  if(!nom) { showErr('registerError', '⚠️ Veuillez entrer votre nom.'); return; }
+  if(!isGmail(email)) { showErr('registerError', '⚠️ Seuls les comptes Gmail (@gmail.com) sont acceptés.'); return; }
+  if(pwd.length < 8) { showErr('registerError', '⚠️ Mot de passe trop court (min. 8 caractères).'); return; }
+  if(!ville) { showErr('registerError', '⚠️ Veuillez choisir une ville.'); return; }
+
+  const all = [...state.users, ...state.artisans];
+  if(all.find(u => u.email === email)) { showErr('registerError', '⚠️ Cet email est déjà utilisé.'); return; }
+
+  if(selectedRole === 'artisan') {
+    const spec = document.getElementById('regSpec').value;
+    const bio  = document.getElementById('regBio').value.trim();
+    const prix = parseInt(document.getElementById('regPrix').value) || 150;
+    if(!spec) { showErr('registerError', '⚠️ Veuillez choisir une spécialité.'); return; }
+    const key = spec;
+    const artisan = {
+      role:'artisan', nom, email, pwd, ville, spec,
+      bio, prix, avatar: EMOJI_MAP[key] || '🏺'
+    };
+    state.artisans.push(artisan);
+    state.currentUser = artisan;
+  } else {
+    const user = { role:'je', nom, email, pwd, ville, avatar:'🧑‍🎓' };
+    state.users.push(user);
+    state.currentUser = user;
+  }
+  toast(`✅ Compte créé avec succès ! Bienvenue, ${nom} !`);
+  afterLogin();
+}
+
+function logout() {
+  state.currentUser = null;
+  state.currentChat = null;
+  document.getElementById('nav-profile').style.display = 'none';
+  document.getElementById('nav-admin').style.display   = 'none';
+  document.getElementById('nav-logout').style.display  = 'none';
+  document.getElementById('nav-auth').style.display    = 'flex';
+  toast('👋 À bientôt !');
+  showPage('home');
+}
+
+// ═══════════════════════════════════════════
+// HOME STATS
+// ═══════════════════════════════════════════
+function updateHomeStats() {
+  document.getElementById('heroStatArtisans').textContent = state.artisans.length;
+  document.getElementById('heroStatRdvs').textContent     = state.rdvs.length;
+}
+
+// ═══════════════════════════════════════════
+// EXPLORER
+// ═══════════════════════════════════════════
+function filterAndShow(craft) {
+  state.currentFilter = craft;
+  showPage('explorer');
+  // Activate the right chip
+  document.querySelectorAll('.filter-chip').forEach(ch => {
+    const txt = ch.textContent.trim().toLowerCase();
+    ch.classList.toggle('active', txt.includes(craft) || craft === 'tous');
+  });
+}
+
+function filterArtisans(craft, el) {
+  state.currentFilter = craft;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderExplorer();
+}
+
+function renderExplorer() {
+  const grid = document.getElementById('artisansGrid');
+  let list = state.artisans;
+  if(state.currentFilter !== 'tous') {
+    list = list.filter(a => {
+      const k = specKey(a.spec || '');
+      return k === state.currentFilter;
+    });
+  }
+
+  if(!list.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <div class="icon">🔍</div>
+      <p>Aucun artisan inscrit pour le moment.<br>Invitez des artisans à rejoindre TAWURI !</p>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map((a, i) => {
+    const note = artisanNote(a.email);
+    const stars = note ? `<div style="color:var(--gold);font-size:13px;margin-top:4px;">${starsHTML(note)} ${note.toFixed(1)}/5</div>` : '';
+    const canBook = state.currentUser && state.currentUser.role === 'je';
+    return `
+    <div class="card">
+      <div class="card-emoji">${a.avatar || '🏺'}</div>
+      <div class="card-title">${a.nom}</div>
+      <div class="card-sub">${a.spec || ''}</div>
+      ${stars}
+      ${a.bio ? `<div class="card-text" style="margin-top:8px;">${a.bio}</div>` : ''}
+      <div class="card-price">À partir de ${a.prix || 150} DH</div>
+      <div class="card-city">📍 ${a.ville || ''}</div>
+      <div class="card-actions">
+        ${canBook ? `<button class="card-btn primary" onclick="openRDV(${i})">🗓 Réserver</button>` : ''}
+        <button class="card-btn gold" onclick="openEval(${i})">⭐ Évaluer</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+// RDV
+// ═══════════════════════════════════════════
+function openRDV(artisanIdx) {
+  if(!state.currentUser || state.currentUser.role !== 'je') {
+    toast('🔒 Connectez-vous en tant qu\'étudiant pour réserver.', 'error');
+    return;
+  }
+  state.currentRdvArtisan = state.artisans[artisanIdx];
+  document.getElementById('rdvModalSub').textContent = `Artisan : ${state.currentRdvArtisan.avatar} ${state.currentRdvArtisan.nom} — ${state.currentRdvArtisan.spec}`;
+  openModal('rdvModal');
+}
+
+function confirmRDV() {
+  if(!state.currentRdvArtisan || !state.currentUser) return;
+  const cren = document.getElementById('rdvCreneau').value;
+  const u = state.currentUser;
+  state.rdvs.push({
+    id: state.rdvs.length + 1,
+    etudiant: u.nom, etudiantEmail: u.email,
+    artisan: state.currentRdvArtisan.nom, artisanEmail: state.currentRdvArtisan.email,
+    artisanAvatar: state.currentRdvArtisan.avatar || '🏺',
+    creneau: cren, status: 'confirmé'
+  });
+  closeModal('rdvModal');
+  toast(`✅ RDV confirmé avec ${state.currentRdvArtisan.nom} — ${cren}`);
+  updateHomeStats();
+}
+
+// ═══════════════════════════════════════════
+// EVALUATIONS
+// ═══════════════════════════════════════════
+let currentNote = 4;
+
+function openEval(artisanIdx) {
+  if(!state.currentUser) { toast('🔒 Connectez-vous pour évaluer.', 'error'); return; }
+  if(state.currentUser.role !== 'je') { toast('🔒 Seuls les étudiants peuvent évaluer.', 'error'); return; }
+  state.currentEvalArtisan = state.artisans[artisanIdx];
+  currentNote = 4;
+  document.getElementById('evalModalSub').textContent = `Évaluer : ${state.currentEvalArtisan.avatar} ${state.currentEvalArtisan.nom}`;
+  setNote(4);
+  openModal('evalModal');
+}
+
+function setNote(n) {
+  currentNote = n;
+  document.querySelectorAll('.star-btn').forEach((b, i) => {
+    b.classList.toggle('active', i + 1 <= n);
+  });
+}
+
+function submitEval() {
+  if(!state.currentEvalArtisan) return;
+  const comment = document.getElementById('evalComment').value.trim();
+  state.evaluations.push({
+    artisan: state.currentEvalArtisan.nom,
+    artisanEmail: state.currentEvalArtisan.email,
+    etudiant: state.currentUser.nom,
+    note: currentNote,
+    comment
+  });
+  closeModal('evalModal');
+  document.getElementById('evalComment').value = '';
+  toast(`⭐ Évaluation envoyée ! Merci.`);
+  renderExplorer();
+}
+
+// ═══════════════════════════════════════════
+// GUIDE
+// ═══════════════════════════════════════════
+function renderGuide() {
+  document.getElementById('guideList').style.display = 'block';
+  document.getElementById('guideDetailWrap').innerHTML = '';
+
+  const grid = document.getElementById('guideGrid');
+  grid.innerHTML = Object.entries(GUIDE_DATA).map(([key, g]) => `
+    <div class="guide-card" onclick="showGuideDetail('${key}')">
+      <div class="guide-card-banner" style="background:linear-gradient(135deg, ${g.couleur}, ${g.couleur2});">
+        <span class="guide-card-emoji">${g.emoji}</span>
+        <span class="guide-card-name">${g.nom}</span>
+      </div>
+      <div class="guide-card-body">
+        <p class="guide-card-text">${g.intro}</p>
+        <div class="guide-card-cta">Lire le guide complet →</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function showGuideDetail(key) {
+  const g = GUIDE_DATA[key];
+  if(!g) return;
+  document.getElementById('guideList').style.display = 'none';
+
+  const toolsHTML = g.outils.map(([name, desc]) => `
+    <div class="tool-item">
+      <div class="tool-icon">${name.split(' ')[0]}</div>
+      <div><div class="tool-name">${name.replace(/^[^\s]+\s/, '')}</div><div class="tool-desc">${desc}</div></div>
+    </div>`).join('');
+
+  const regionsHTML = g.regions.map(([name, desc]) => `
+    <div class="region-item">
+      <div class="region-badge">${name.split(' ')[0]}</div>
+      <div><div class="region-name">${name.replace(/^[^\s]+\s/, '')}</div><div class="region-desc">${desc}</div></div>
+    </div>`).join('');
+
+  document.getElementById('guideDetailWrap').innerHTML = `
+    <div class="guide-detail active">
+      <div class="guide-back" onclick="renderGuide()">← Retour au guide</div>
+      <div class="guide-hero-banner" data-emoji="${g.emoji}" style="background:linear-gradient(135deg, ${g.couleur} 0%, ${g.couleur2} 100%);">
+        <div class="guide-hero-title">${g.nom}</div>
+        <div class="guide-hero-sub">Guide complet TAWURI — Patrimoine Artisanal Marocain</div>
+      </div>
+      <div class="guide-sections">
+        <div class="guide-section">
+          <div class="guide-section-title">📜 Histoire & Origines</div>
+          <p class="guide-section-text">${g.histoire}</p>
+        </div>
+        <div class="guide-section">
+          <div class="guide-section-title">⚗️ Matières & Techniques</div>
+          <p class="guide-section-text">${g.techniques}</p>
+        </div>
+        <div class="guide-section">
+          <div class="guide-section-title">✦ Symbolisme & Décors</div>
+          <p class="guide-section-text">${g.symbolisme}</p>
+        </div>
+        <div class="guide-section">
+          <div class="guide-section-title">🛡️ Conservation & Entretien</div>
+          <p class="guide-section-text">${g.conservation}</p>
+        </div>
+        <div class="guide-section">
+          <div class="guide-section-title">🔧 Outils traditionnels</div>
+          <div class="tools-grid">${toolsHTML}</div>
+        </div>
+        <div class="guide-section">
+          <div class="guide-section-title">📍 Régions & Centres</div>
+          <div class="regions-list">${regionsHTML}</div>
+        </div>
+        <div class="guide-section" style="background:rgba(201,168,76,0.07);border-color:var(--gold);">
+          <div class="guide-section-title">ⵜ Sur TAWURI</div>
+          <p class="guide-section-text">${g.tawuri}</p>
+          <button class="btn-secondary" style="margin-top:16px;" onclick="showPage('explorer')">Réserver une séance →</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════
+// MESSAGING
+// ═══════════════════════════════════════════
+function renderMessaging() {
+  const cl = document.getElementById('contactsList');
+  if(!state.currentUser) {
+    cl.innerHTML = `<div class="empty-state"><p>Connectez-vous<br>pour accéder à la messagerie.</p></div>`;
+    return;
+  }
+
+  const u = state.currentUser;
+  let contacts = [];
+
+  // Collect contacts from messages
+  Object.keys(state.messages).forEach(key => {
+    const [a, b] = key.split('___');
+    if(a === u.email || b === u.email) {
+      const other = a === u.email ? b : a;
+      const info = getContactInfo(other);
+      if(info && !contacts.find(c => c.email === other)) contacts.push(info);
+    }
+  });
+
+  // Artisans can see students who booked, students see all artisans
+  if(u.role === 'je') {
+    state.artisans.forEach(a => {
+      if(!contacts.find(c => c.email === a.email))
+        contacts.push({ nom: a.nom, email: a.email, avatar: a.avatar || '🏺' });
+    });
+  } else if(u.role === 'artisan') {
+    state.rdvs.filter(r => r.artisanEmail === u.email).forEach(r => {
+      if(!contacts.find(c => c.email === r.etudiantEmail))
+        contacts.push({ nom: r.etudiant, email: r.etudiantEmail, avatar: '🧑‍🎓' });
+    });
+  }
+
+  if(!contacts.length) {
+    cl.innerHTML = `<div class="empty-state" style="padding:30px 16px;font-size:13px;color:var(--muted);">
+      Aucun contact disponible.</div>`;
+    return;
+  }
+
+  cl.innerHTML = contacts.map(c => `
+    <div class="contact-item ${state.currentChat === c.email ? 'active' : ''}" onclick="openChat('${c.email}')">
+      <div class="contact-avatar">${c.avatar}</div>
+      <div>
+        <div class="contact-name">${c.nom}</div>
+        <div class="contact-sub">${c.email}</div>
+      </div>
+    </div>`).join('');
+}
+
+function getContactInfo(email) {
+  const a = state.artisans.find(a => a.email === email);
+  if(a) return { nom: a.nom, email, avatar: a.avatar || '🏺' };
+  const u = state.users.find(u => u.email === email);
+  if(u) return { nom: u.nom, email, avatar: '🧑‍🎓' };
+  return { nom: email.split('@')[0], email, avatar: '🧑' };
+}
+
+function convKey(a, b) {
+  return [a,b].sort().join('___');
+}
+
+function openChat(email) {
+  state.currentChat = email;
+  const info = getContactInfo(email);
+  document.getElementById('chatHeader').innerHTML = `
+    <span style="font-size:28px;">${info.avatar}</span>
+    <div>
+      <div style="font-size:15px;font-weight:700;color:var(--cream);">${info.nom}</div>
+      <div style="font-size:12px;color:var(--muted);">${email}</div>
+    </div>`;
+  renderMessages();
+  renderMessaging(); // refresh contacts
+}
+
+function renderMessages() {
+  const u = state.currentUser;
+  if(!u || !state.currentChat) return;
+  const key = convKey(u.email, state.currentChat);
+  const msgs = state.messages[key] || [];
+  const box = document.getElementById('chatMessages');
+
+  if(!msgs.length) {
+    box.innerHTML = `<div class="empty-state"><p>Démarrez la conversation !</p></div>`;
+    return;
+  }
+
+  box.innerHTML = msgs.map(m => `
+    <div>
+      <div class="msg-bubble ${m.from === u.email ? 'mine' : 'theirs'}">${m.text}</div>
+      <div class="msg-time">${m.time}</div>
+    </div>`).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+function sendMessage() {
+  const u = state.currentUser;
+  if(!u || !state.currentChat) { toast('Sélectionnez un contact.', 'error'); return; }
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if(!text) return;
+  const key = convKey(u.email, state.currentChat);
+  if(!state.messages[key]) state.messages[key] = [];
+  const now = new Date();
+  state.messages[key].push({ from: u.email, text, time: now.toLocaleTimeString('fr-FR', {hour:'2-digit',minute:'2-digit'}) });
+  input.value = '';
+  renderMessages();
+}
+
+// ═══════════════════════════════════════════
+// PROFILE
+// ═══════════════════════════════════════════
+function renderProfile() {
+  const u = state.currentUser;
+  if(!u) { showPage('auth'); return; }
+
+  document.getElementById('profileAvatar').textContent = u.avatar || (u.role==='artisan' ? '🏺' : '🧑‍🎓');
+  document.getElementById('profileName').textContent = u.nom;
+  document.getElementById('profileRole').textContent = u.role === 'artisan' ? '🏺 Artisan' : u.role === 'je' ? '🧑‍🎓 Étudiant' : '🔒 Admin';
+  document.getElementById('profileEmail').textContent = u.email;
+
+  const tabs = document.getElementById('profileTabs');
+  const content = document.getElementById('profileContent');
+
+  if(u.role === 'je') {
+    tabs.innerHTML = `
+      <button class="ptab active" onclick="showPtab('rdvs')">🗓 Mes RDV</button>
+      <button class="ptab" onclick="showPtab('evals')">⭐ Mes évaluations</button>`;
+    showPtab('rdvs');
+  } else if(u.role === 'artisan') {
+    tabs.innerHTML = `
+      <button class="ptab active" onclick="showPtab('rdvs-a')">🗓 Rendez-vous</button>
+      <button class="ptab" onclick="showPtab('catalogue')">🏺 Mon catalogue</button>
+      <button class="ptab" onclick="showPtab('avis')">⭐ Mes avis</button>`;
+    showPtab('rdvs-a');
+  }
+}
+
+function showPtab(tab) {
+  const u = state.currentUser;
+  document.querySelectorAll('.ptab').forEach((b,i) => {
+    const tabs = b.parentElement.querySelectorAll('.ptab');
+    b.classList.remove('active');
+  });
+  event.target.classList.add('active');
+
+  const c = document.getElementById('profileContent');
+
+  if(tab === 'rdvs') {
+    const rdvs = state.rdvs.filter(r => r.etudiantEmail === u.email && r.status !== 'annulé');
+    if(!rdvs.length) {
+      c.innerHTML = `<div class="empty-state"><div class="icon">🗓</div><p>Aucun rendez-vous pour l'instant.<br>Explorez les artisans pour en réserver un !</p></div>`;
+      return;
+    }
+    c.innerHTML = `<div class="rdv-list">${rdvs.map(r => `
+      <div class="rdv-item">
+        <div class="rdv-icon">${r.artisanAvatar || '🏺'}</div>
+        <div>
+          <div class="rdv-name">${r.artisan}</div>
+          <div class="rdv-info">🗓 ${r.creneau}</div>
+        </div>
+        <span class="rdv-status rdv-confirmed">${r.status}</span>
+      </div>`).join('')}</div>`;
+  }
+
+  else if(tab === 'evals') {
+    const evs = state.evaluations.filter(e => e.etudiant === u.nom);
+    if(!evs.length) {
+      c.innerHTML = `<div class="empty-state"><div class="icon">⭐</div><p>Vous n'avez pas encore évalué d'artisans.<br>Explorez la plateforme !</p></div>`;
+      return;
+    }
+    c.innerHTML = `<div class="avis-list">${evs.map(e => `
+      <div class="avis-item">
+        <div class="avis-header">
+          <span style="font-size:20px;">🏺</span>
+          <span class="avis-nom">${e.artisan}</span>
+          <span class="avis-stars">${starsHTML(e.note)} ${e.note}/5</span>
+        </div>
+        ${e.comment ? `<div class="avis-text">${e.comment}</div>` : ''}
+      </div>`).join('')}</div>`;
+  }
+
+  else if(tab === 'rdvs-a') {
+    const rdvs = state.rdvs.filter(r => r.artisanEmail === u.email && r.status !== 'annulé');
+    if(!rdvs.length) {
+      c.innerHTML = `<div class="empty-state"><div class="icon">🗓</div><p>Aucun rendez-vous pour l'instant.</p></div>`;
+      return;
+    }
+    c.innerHTML = `<div class="rdv-list">${rdvs.map(r => `
+      <div class="rdv-item">
+        <div class="rdv-icon">🧑‍🎓</div>
+        <div>
+          <div class="rdv-name">${r.etudiant}</div>
+          <div class="rdv-info">🗓 ${r.creneau} · ${r.etudiantEmail}</div>
+        </div>
+        <span class="rdv-status rdv-confirmed">${r.status}</span>
+      </div>`).join('')}</div>`;
+  }
+
+  else if(tab === 'catalogue') {
+    const arts = state.articles.filter(a => a.artisan === u.email);
+    c.innerHTML = `
+      <div style="margin-bottom:20px;">
+        <button class="btn-primary" onclick="openArticleModal()">+ Ajouter un article</button>
+      </div>
+      ${!arts.length ? '<div class="empty-state"><div class="icon">🏺</div><p>Votre catalogue est vide.<br>Ajoutez votre première création !</p></div>' :
+      `<div class="catalogue-grid">${arts.map((a,i) => `
+        <div class="article-card">
+          <div class="article-img">${a.emoji || '🏺'}</div>
+          <div class="article-body">
+            <div class="article-name">${a.nom}</div>
+            <div class="article-price">${a.prix} DH</div>
+            ${a.desc ? `<div class="article-desc">${a.desc}</div>` : ''}
+            <button class="card-btn primary" style="margin-top:10px;width:100%;" onclick="removeArticle(${i})">🗑 Supprimer</button>
+          </div>
+        </div>`).join('')}</div>`}`;
+  }
+
+  else if(tab === 'avis') {
+    const evs = state.evaluations.filter(e => e.artisanEmail === u.email);
+    if(!evs.length) {
+      c.innerHTML = `<div class="empty-state"><div class="icon">⭐</div><p>Aucun avis reçu pour l'instant.</p></div>`;
+      return;
+    }
+    c.innerHTML = `<div class="avis-list">${evs.map(e => `
+      <div class="avis-item">
+        <div class="avis-header">
+          <span style="font-size:20px;">🧑‍🎓</span>
+          <span class="avis-nom">${e.etudiant}</span>
+          <span class="avis-stars">${starsHTML(e.note)} ${e.note}/5</span>
+        </div>
+        ${e.comment ? `<div class="avis-text">${e.comment}</div>` : ''}
+      </div>`).join('')}</div>`;
+  }
+}
+
+// ═══════════════════════════════════════════
+// ARTICLES
+// ═══════════════════════════════════════════
+function openArticleModal() {
+  state.editingArticleIdx = null;
+  document.getElementById('articleModalTitle').textContent = 'Ajouter un article';
+  document.getElementById('articleNom').value = '';
+  document.getElementById('articlePrix').value = '';
+  document.getElementById('articleDesc').value = '';
+  document.getElementById('articleEmoji').value = '🏺';
+  openModal('articleModal');
+}
+
+function saveArticle() {
+  const u = state.currentUser;
+  if(!u || u.role !== 'artisan') return;
+  const nom  = document.getElementById('articleNom').value.trim();
+  const prix = parseInt(document.getElementById('articlePrix').value) || 0;
+  const desc = document.getElementById('articleDesc').value.trim();
+  const emoji= document.getElementById('articleEmoji').value.trim() || '🏺';
+  if(!nom) { toast('⚠️ Entrez un nom.', 'error'); return; }
+  state.articles.push({ nom, prix, desc, emoji, artisan: u.email });
+  closeModal('articleModal');
+  toast('✅ Article ajouté !');
+  showPtab('catalogue');
+}
+
+function removeArticle(idx) {
+  const u = state.currentUser;
+  const artList = state.articles.filter(a => a.artisan === u.email);
+  const item = artList[idx];
+  const globalIdx = state.articles.indexOf(item);
+  if(globalIdx > -1) state.articles.splice(globalIdx, 1);
+  toast('🗑 Article supprimé.');
+  showPtab('catalogue');
+}
+
+// ═══════════════════════════════════════════
+// ADMIN
+// ═══════════════════════════════════════════
+function renderAdmin() {
+  const allUsers = [...state.artisans, ...state.users];
+
+  // Stats
+  document.getElementById('adminStats').innerHTML = [
+    ['👥', allUsers.length, 'Utilisateurs'],
+    ['🗓', state.rdvs.length, 'Rendez-vous'],
+    ['⭐', state.evaluations.length, 'Évaluations'],
+    ['💬', Object.values(state.messages).reduce((s,v)=>s+v.length,0), 'Messages'],
+    ['🏺', state.articles.length, 'Articles'],
+  ].map(([icon, val, lbl]) => `
+    <div class="stat-card">
+      <div class="icon">${icon}</div>
+      <div class="value">${val}</div>
+      <div class="name">${lbl}</div>
+    </div>`).join('');
+
+  // Users table
+  if(!allUsers.length) {
+    document.getElementById('adminUsersTable').innerHTML = `<div class="empty-state"><div class="icon">👥</div><p>Aucun utilisateur inscrit.</p></div>`;
+    return;
+  }
+
+  document.getElementById('adminUsersTable').innerHTML = allUsers.map(u => {
+    const st = getStatut(u.email);
+    const stClass = st === 'Actif' ? 'status-actif' : st === 'Bloqué' ? 'status-bloque' : 'status-restreint';
+    const roleClass = u.role === 'artisan' ? 'role-artisan' : 'role-student';
+    const roleLabel = u.role === 'artisan' ? 'Artisan' : 'Étudiant';
+    return `
+    <div class="table-row">
+      <div>
+        <div class="table-user-name">${u.avatar || '👤'} ${u.nom}</div>
+        <div class="table-user-email">${u.email}</div>
+      </div>
+      <div><span class="table-role-badge ${roleClass}">${roleLabel}</span></div>
+      <div style="font-size:13px;color:var(--muted);">${u.ville || '—'}</div>
+      <div><span class="status-badge ${stClass}" id="st-${u.email.replace('@','_').replace('.','_')}">${st}</span></div>
+      <div class="action-btns">
+        <button class="action-btn btn-activer"    onclick="adminAction('${u.email}','Actif')">✅ Activer</button>
+        <button class="action-btn btn-restreindre" onclick="adminAction('${u.email}','Restreint')">⚠️ Restreindre</button>
+        <button class="action-btn btn-bloquer"    onclick="adminAction('${u.email}','Bloqué')">🚫 Bloquer</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function adminAction(email, action) {
+  setStatut(email, action);
+  toast(`${action === 'Actif' ? '✅' : action === 'Bloqué' ? '🚫' : '⚠️'} ${email} — ${action}`);
+}
+
+// ═══════════════════════════════════════════
+// MODALS
+// ═══════════════════════════════════════════
+function openModal(id) {
+  document.getElementById(id).classList.add('show');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('show');
+}
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => {
+    if(e.target === o) o.classList.remove('show');
+  });
+});
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+updateHomeStats();
+</script>
+</body>
+</html>
